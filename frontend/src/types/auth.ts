@@ -27,3 +27,10 @@ export interface LoginPayload {
   email: string;
   password: string;
 }
+
+export interface ProfileUpdatePayload {
+  full_name?: string;
+  phone?: string | null;
+  current_password?: string;
+  new_password?: string;
+}
