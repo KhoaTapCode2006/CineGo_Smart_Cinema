@@ -7,6 +7,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import AdminMoviesPage from './AdminMoviesPage';
 import AdminFoodPage from './AdminFoodPage';
 import AdminVouchersPage, { voucherState } from './AdminVouchersPage';
+import AdminUsersPage from './AdminUsersPage';
 import * as adminApi from '../../api/admin';
 import { useAuthStore } from '../../store/authStore';
 
@@ -23,6 +24,9 @@ vi.mock('../../api/admin', async (importOriginal) => ({
   listAdminVouchers: vi.fn(),
   createVoucher: vi.fn(),
   updateVoucher: vi.fn(),
+  listAdminUsers: vi.fn(),
+  getAdminUserStats: vi.fn(),
+  updateAdminUser: vi.fn(),
 }));
 
 function renderPage(ui: React.ReactElement) {
@@ -254,5 +258,90 @@ describe('AdminVouchersPage', () => {
     expect(
       (within(dialog).getByRole('button', { name: 'Tạo voucher' }) as HTMLButtonElement).disabled
     ).toBe(true);
+  });
+});
+
+const person = (over: Partial<adminApi.AdminUserRow>): adminApi.AdminUserRow => ({
+  id: 'u1',
+  full_name: 'Nguyễn Văn An',
+  email: 'an@example.com',
+  phone: '0909123456',
+  role: 'customer',
+  status: 'active',
+  created_at: '2026-11-02T03:00:00Z',
+  locked_until: null,
+  paid_orders: 3,
+  total_spent: '450000.00',
+  ...over,
+});
+
+describe('AdminUsersPage', () => {
+  beforeEach(() => {
+    vi.mocked(adminApi.getAdminUserStats).mockResolvedValue({
+      total: 3,
+      customer: 1,
+      staff: 1,
+      admin: 1,
+      blocked: 1,
+    });
+    vi.mocked(adminApi.listAdminUsers).mockResolvedValue([
+      person({}),
+      person({
+        id: 'u2',
+        full_name: 'Trần Bình',
+        email: 'binh@example.com',
+        role: 'staff',
+        status: 'locked',
+        paid_orders: 0,
+        total_spent: '0',
+      }),
+      person({ id: 'a1', full_name: 'Admin', email: 'admin@example.com', role: 'admin' }),
+    ]);
+  });
+
+  it('shows spending and status, and hides actions on your own account', async () => {
+    renderPage(<AdminUsersPage />);
+    expect(await screen.findByText('Nguyễn Văn An')).toBeDefined();
+    expect(screen.getAllByText('450.000 ₫')).toHaveLength(2);
+    expect(screen.getByText('Đã khoá')).toBeDefined();
+    expect(screen.getByText('(bạn)')).toBeDefined();
+    expect(screen.queryByRole('button', { name: 'Khoá admin@example.com' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Nhân viên (1)' })).toBeDefined();
+  });
+
+  it('sends the search and role filter to the server', async () => {
+    renderPage(<AdminUsersPage />);
+    await screen.findByText('Nguyễn Văn An');
+    fireEvent.click(screen.getByRole('button', { name: 'Nhân viên (1)' }));
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: ' binh ' } });
+    await waitFor(() =>
+      expect(adminApi.listAdminUsers).toHaveBeenLastCalledWith({
+        q: 'binh',
+        role: 'staff',
+        status: undefined,
+        page: 1,
+      })
+    );
+  });
+
+  it('promotes a customer to staff and unlocks a locked account', async () => {
+    vi.mocked(adminApi.updateAdminUser).mockResolvedValue(person({}));
+    renderPage(<AdminUsersPage />);
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Đổi vai trò an@example.com' }));
+    const dialog = screen.getByRole('dialog', { name: 'Đổi vai trò' });
+    const save = within(dialog).getByRole('button', { name: 'Lưu vai trò' }) as HTMLButtonElement;
+    expect(save.disabled).toBe(true); // nothing changed yet
+    fireEvent.click(within(dialog).getByLabelText(/Nhân viên/));
+    fireEvent.click(save);
+    await waitFor(() =>
+      expect(adminApi.updateAdminUser).toHaveBeenCalledWith('u1', { role: 'staff' })
+    );
+    expect(await screen.findByText('Nguyễn Văn An giờ là nhân viên.')).toBeDefined();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Mở khoá binh@example.com' }));
+    await waitFor(() =>
+      expect(adminApi.updateAdminUser).toHaveBeenCalledWith('u2', { status: 'active' })
+    );
   });
 });

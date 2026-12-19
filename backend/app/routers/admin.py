@@ -1,9 +1,10 @@
 import uuid
 from datetime import date, datetime, time, timedelta, timezone
 from decimal import Decimal
+from typing import Literal
 
 from fastapi import APIRouter, HTTPException, Query, status
-from sqlalchemy import func, select, update
+from sqlalchemy import func, or_, select, update
 from sqlalchemy.exc import IntegrityError
 
 from app.dependencies import AdminUser, DbSession
@@ -50,6 +51,8 @@ from app.schemas import (
     FoodOut,
     MovieOut,
     OrderOut,
+    AdminUserOut,
+    AdminUserStats,
     UserPublic,
 )
 
@@ -647,18 +650,60 @@ def update_voucher(
     }
 
 
-@router.get("/users", response_model=list[UserPublic])
+@router.get("/users", response_model=list[AdminUserOut])
 def list_users(
     user: AdminUser,
     db: DbSession,
+    q: str | None = Query(default=None, max_length=120),
+    role: Literal["customer", "staff", "admin"] | None = Query(default=None),
+    status_filter: Literal["active", "blocked"] | None = Query(default=None, alias="status"),
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=50, ge=1, le=100),
-) -> list[User]:
+) -> list[AdminUserOut]:
+    """Newest first. `q` matches name, email or phone; status "blocked" means inactive or locked."""
     del user
-    return list(
-        db.scalars(
-            select(User).order_by(User.created_at.desc()).offset((page - 1) * page_size).limit(page_size)
+    query = select(User)
+    if q and q.strip():
+        term = f"%{q.strip()}%"
+        query = query.where(or_(User.full_name.ilike(term), User.email.ilike(term), User.phone.ilike(term)))
+    if role:
+        query = query.where(User.role == role)
+    if status_filter == "active":
+        query = query.where(User.status == "active")
+    elif status_filter == "blocked":
+        query = query.where(User.status != "active")
+    users = db.scalars(
+        query.order_by(User.created_at.desc(), User.email).offset((page - 1) * page_size).limit(page_size)
+    ).all()
+
+    totals: dict[uuid.UUID, tuple[int, Decimal]] = {}
+    if users:
+        rows = db.execute(
+            select(Order.user_id, func.count(Order.id), func.coalesce(func.sum(Order.total), 0))
+            .where(Order.user_id.in_([u.id for u in users]), Order.payment_status == "paid")
+            .group_by(Order.user_id)
         ).all()
+        totals = {row[0]: (int(row[1]), Decimal(str(row[2]))) for row in rows}
+    out = []
+    for u in users:
+        paid, spent = totals.get(u.id, (0, Decimal("0")))
+        out.append(
+            AdminUserOut.model_validate(u).model_copy(update={"paid_orders": paid, "total_spent": spent})
+        )
+    return out
+
+
+@router.get("/users/stats", response_model=AdminUserStats)
+def user_stats(user: AdminUser, db: DbSession) -> AdminUserStats:
+    del user
+    by_role = dict(db.execute(select(User.role, func.count(User.id)).group_by(User.role)).all())
+    blocked = db.scalar(select(func.count(User.id)).where(User.status != "active")) or 0
+    return AdminUserStats(
+        total=sum(by_role.values()),
+        customer=by_role.get("customer", 0),
+        staff=by_role.get("staff", 0),
+        admin=by_role.get("admin", 0),
+        blocked=blocked,
     )
 
 

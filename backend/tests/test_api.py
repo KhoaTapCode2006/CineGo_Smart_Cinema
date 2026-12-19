@@ -779,3 +779,57 @@ def test_dashboard_uses_vietnam_days_and_reports_hall_performance() -> None:
         assert halls[0]["hall_id"] == str(hall_id)
         assert (halls[0]["showtimes"], halls[0]["seats_offered"], halls[0]["tickets_sold"]) == (1, 4, 1)
         assert Decimal(halls[0]["revenue"]) == Decimal("100000")
+
+
+def test_admin_user_list_filters_and_stats() -> None:
+    suffix = uuid.uuid4().hex[:8]
+    with SessionLocal() as db:
+        buyer = User(
+            full_name=f"Tim Buyer {suffix}",
+            email=f"buyer-{suffix}@example.com",
+            phone="0909000111",
+            password_hash=hash_password("Password12345"),
+            role="customer",
+            status="active",
+        )
+        blocked = User(
+            full_name=f"Tim Blocked {suffix}",
+            email=f"blocked-{suffix}@example.com",
+            password_hash=hash_password("Password12345"),
+            role="staff",
+            status="locked",
+        )
+        db.add_all([buyer, blocked])
+        db.commit()
+        buyer_id = str(buyer.id)
+
+    with TestClient(app) as client:
+        headers = _admin_headers(client)
+
+        found = client.get("/api/v1/admin/users", params={"q": suffix}, headers=headers)
+        assert found.status_code == 200
+        assert {u["email"] for u in found.json()} == {f"buyer-{suffix}@example.com", f"blocked-{suffix}@example.com"}
+        row = next(u for u in found.json() if u["id"] == buyer_id)
+        assert row["paid_orders"] == 0
+        assert float(row["total_spent"]) == 0
+
+        by_email = client.get("/api/v1/admin/users", params={"q": f"BUYER-{suffix}"}, headers=headers).json()
+        assert [u["id"] for u in by_email] == [buyer_id]
+
+        only_blocked = client.get(
+            "/api/v1/admin/users", params={"q": suffix, "status": "blocked"}, headers=headers
+        ).json()
+        assert [u["email"] for u in only_blocked] == [f"blocked-{suffix}@example.com"]
+
+        staff = client.get("/api/v1/admin/users", params={"q": suffix, "role": "staff"}, headers=headers).json()
+        assert [u["role"] for u in staff] == ["staff"]
+
+        stats = client.get("/api/v1/admin/users/stats", headers=headers)
+        assert stats.status_code == 200
+        body = stats.json()
+        assert body["total"] == body["customer"] + body["staff"] + body["admin"]
+        assert body["blocked"] >= 1
+
+        promote = client.patch(f"/api/v1/admin/users/{buyer_id}", json={"role": "staff"}, headers=headers)
+        assert promote.status_code == 200
+        assert promote.json()["role"] == "staff"

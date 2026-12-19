@@ -14,6 +14,7 @@ import AdminShowtimesPage from '../pages/admin/AdminShowtimesPage';
 import AdminMoviesPage from '../pages/admin/AdminMoviesPage';
 import AdminFoodPage from '../pages/admin/AdminFoodPage';
 import AdminVouchersPage from '../pages/admin/AdminVouchersPage';
+import AdminUsersPage from '../pages/admin/AdminUsersPage';
 import ProtectedRoute from '../components/auth/ProtectedRoute';
 import RoleRoute from '../components/auth/RoleRoute';
 import AuthInitializer from '../components/auth/AuthInitializer';
@@ -107,6 +108,14 @@ export const App: React.FC = () => {
               element={
                 <RoleRoute roles={['admin']}>
                   <AdminVouchersPage />
+                </RoleRoute>
+              }
+            />
+            <Route
+              path="/admin/users"
+              element={
+                <RoleRoute roles={['admin']}>
+                  <AdminUsersPage />
                 </RoleRoute>
               }
             />
