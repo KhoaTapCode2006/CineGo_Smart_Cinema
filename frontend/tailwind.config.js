@@ -18,6 +18,20 @@ export default {
           900: '#881337',
           DEFAULT: '#E50914',
         },
+        // Admin area: values come from CSS variables so light/dark share one set of class names
+        admin: {
+          bg: 'rgb(var(--a-bg) / <alpha-value>)',
+          surface: 'rgb(var(--a-surface) / <alpha-value>)',
+          raised: 'rgb(var(--a-raised) / <alpha-value>)',
+          border: 'rgb(var(--a-border) / <alpha-value>)',
+          text: 'rgb(var(--a-text) / <alpha-value>)',
+          muted: 'rgb(var(--a-muted) / <alpha-value>)',
+          subtle: 'rgb(var(--a-subtle) / <alpha-value>)',
+          chart: 'rgb(var(--a-chart) / <alpha-value>)',
+          good: 'rgb(var(--a-good) / <alpha-value>)',
+          warn: 'rgb(var(--a-warn) / <alpha-value>)',
+          bad: 'rgb(var(--a-bad) / <alpha-value>)',
+        },
         cinema: {
           bg: '#0F1220',
           dark: '#0B0E1A',

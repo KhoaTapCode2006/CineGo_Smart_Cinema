@@ -1,6 +1,16 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useLocation, Link, useNavigate } from 'react-router-dom';
-import { User, Menu, X, Search, ChevronDown, Ticket, LogOut, ScanLine } from 'lucide-react';
+import {
+  User,
+  Menu,
+  X,
+  Search,
+  ChevronDown,
+  Ticket,
+  LogOut,
+  ScanLine,
+  LayoutDashboard,
+} from 'lucide-react';
 import CineGoLogo from '../CineGoLogo';
 import NavbarSearch from './NavbarSearch';
 import NavbarCinemaSelect from './NavbarCinemaSelect';
@@ -204,6 +214,16 @@ export const Navbar: React.FC<NavbarProps> = () => {
                             <span>Soát vé</span>
                           </Link>
                         )}
+                        {user.role === 'admin' && (
+                          <Link
+                            to="/admin"
+                            onClick={() => setUserMenuOpen(false)}
+                            className="flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-slate-200 hover:text-white hover:bg-white/10 transition-colors"
+                          >
+                            <LayoutDashboard className="w-3.5 h-3.5 text-brand" />
+                            <span>Quản trị</span>
+                          </Link>
+                        )}
                       </div>
 
                       <div className="border-t border-white/10 pt-1">
@@ -310,6 +330,16 @@ export const Navbar: React.FC<NavbarProps> = () => {
                   >
                     <ScanLine className="w-4 h-4 text-brand" />
                     <span>Soát vé</span>
+                  </Link>
+                )}
+                {user.role === 'admin' && (
+                  <Link
+                    to="/admin"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="flex items-center gap-2 px-3 py-2.5 text-sm font-semibold rounded-btn bg-cinema-surface text-cinema-text border border-cinema-border hover:bg-cinema-hover"
+                  >
+                    <LayoutDashboard className="w-4 h-4 text-brand" />
+                    <span>Quản trị</span>
                   </Link>
                 )}
                 <button

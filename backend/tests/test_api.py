@@ -593,3 +593,189 @@ def test_voucher_preview_returns_discount_or_422() -> None:
 
         unknown = client.post("/api/v1/vouchers/preview", json={"code": "NOPE", "subtotal": "200000"}, headers=headers)
         assert unknown.status_code == 422
+
+
+def _admin_headers(client: TestClient) -> dict[str, str]:
+    email = f"admin-{uuid.uuid4().hex[:8]}@example.com"
+    with SessionLocal() as db:
+        db.add(
+            User(
+                full_name="List Admin",
+                email=email,
+                password_hash=hash_password("AdminPassword123"),
+                role="admin",
+                status="active",
+            )
+        )
+        db.commit()
+    login = client.post("/api/v1/auth/login", json={"email": email, "password": "AdminPassword123"})
+    assert login.status_code == 200
+    return {"Authorization": f"Bearer {login.json()['access_token']}"}
+
+
+def test_admin_lists_and_showtime_edit() -> None:
+    now = datetime.now(timezone.utc)
+    with SessionLocal() as db:
+        movie = Movie(title=f"Admin List Movie {uuid.uuid4().hex[:6]}", duration_minutes=100, status="inactive")
+        cinema = Cinema(name=f"Admin Cinema {uuid.uuid4().hex[:6]}", address="1 Admin St", status="active")
+        db.add_all([movie, cinema])
+        db.flush()
+        hall = Hall(cinema_id=cinema.id, name="Hall 9", hall_type="standard", rows_count=2, columns_count=2, status="active")
+        db.add(hall)
+        db.flush()
+        seats = [
+            Seat(hall_id=hall.id, row_label=r, seat_number=n, seat_type="standard", price_modifier=Decimal("0"), status="active")
+            for r in "AB"
+            for n in (1, 2)
+        ]
+        db.add_all(seats)
+        first = Showtime(
+            movie_id=movie.id,
+            hall_id=hall.id,
+            start_at=now + timedelta(days=3),
+            end_at=now + timedelta(days=3, hours=2),
+            base_price=Decimal("80000"),
+            status="scheduled",
+        )
+        second = Showtime(
+            movie_id=movie.id,
+            hall_id=hall.id,
+            start_at=now + timedelta(days=3, hours=3),
+            end_at=now + timedelta(days=3, hours=5),
+            base_price=Decimal("80000"),
+            status="scheduled",
+        )
+        db.add_all([first, second])
+        db.commit()
+        movie_id, cinema_id, hall_id, first_id = movie.id, cinema.id, hall.id, first.id
+        second_start = second.start_at
+
+    with TestClient(app) as client:
+        headers = _admin_headers(client)
+
+        # Customers and anonymous users cannot read admin lists
+        assert client.get("/api/v1/admin/showtimes").status_code == 401
+
+        movies = client.get("/api/v1/admin/movies", params={"status": "inactive"}, headers=headers)
+        assert movies.status_code == 200
+        assert str(movie_id) in {m["id"] for m in movies.json()}
+
+        halls = client.get("/api/v1/admin/halls", params={"cinema_id": str(cinema_id)}, headers=headers).json()
+        assert [(h["name"], h["seat_count"]) for h in halls] == [("Hall 9", 4)]
+        assert len(client.get(f"/api/v1/admin/halls/{hall_id}/seats", headers=headers).json()) == 4
+
+        showtimes = client.get("/api/v1/admin/showtimes", params={"cinema_id": str(cinema_id)}, headers=headers).json()
+        assert len(showtimes) == 2
+        assert showtimes[0]["capacity"] == 4
+        assert showtimes[0]["tickets_sold"] == 0
+        assert showtimes[0]["hall_name"] == "Hall 9"
+
+        for path in ("/api/v1/admin/cinemas", "/api/v1/admin/food", "/api/v1/admin/vouchers"):
+            assert client.get(path, headers=headers).status_code == 200
+
+        # Reprice
+        res = client.patch(f"/api/v1/admin/showtimes/{first_id}", json={"base_price": "95000"}, headers=headers)
+        assert res.status_code == 200
+        assert Decimal(res.json()["base_price"]) == Decimal("95000")
+
+        # Moving onto the next screening in the same hall is refused
+        clash = client.patch(
+            f"/api/v1/admin/showtimes/{first_id}",
+            json={
+                "start_at": (second_start - timedelta(minutes=30)).isoformat(),
+                "end_at": (second_start + timedelta(minutes=90)).isoformat(),
+            },
+            headers=headers,
+        )
+        assert clash.status_code == 409
+
+        # Only one of the two times is a validation error
+        assert (
+            client.patch(
+                f"/api/v1/admin/showtimes/{first_id}",
+                json={"start_at": (now + timedelta(days=4)).isoformat()},
+                headers=headers,
+            ).status_code
+            == 422
+        )
+
+        moved = client.patch(
+            f"/api/v1/admin/showtimes/{first_id}",
+            json={
+                "start_at": (now + timedelta(days=5)).isoformat(),
+                "end_at": (now + timedelta(days=5, hours=2)).isoformat(),
+            },
+            headers=headers,
+        )
+        assert moved.status_code == 200
+
+
+def test_dashboard_uses_vietnam_days_and_reports_hall_performance() -> None:
+    # 18:30 UTC on 10 Jan = 01:30 on 11 Jan in Vietnam
+    paid_at = datetime(2031, 1, 10, 18, 30, tzinfo=timezone.utc)
+    with SessionLocal() as db:
+        buyer = User(
+            full_name="Night Buyer",
+            email=f"night-{uuid.uuid4().hex[:8]}@example.com",
+            password_hash=hash_password("StrongPassword123"),
+            role="customer",
+            status="active",
+        )
+        movie = Movie(title=f"Night Movie {uuid.uuid4().hex[:6]}", duration_minutes=100, status="now_showing")
+        cinema = Cinema(name=f"Night Cinema {uuid.uuid4().hex[:6]}", address="9 Night St", status="active")
+        db.add_all([buyer, movie, cinema])
+        db.flush()
+        hall = Hall(cinema_id=cinema.id, name="Hall 7", hall_type="standard", rows_count=1, columns_count=4, status="active")
+        db.add(hall)
+        db.flush()
+        seats = [
+            Seat(hall_id=hall.id, row_label="A", seat_number=n, seat_type="standard", price_modifier=Decimal("0"), status="active")
+            for n in range(1, 5)
+        ]
+        db.add_all(seats)
+        db.flush()
+        showtime = Showtime(
+            movie_id=movie.id,
+            hall_id=hall.id,
+            start_at=datetime(2031, 1, 11, 12, 0, tzinfo=timezone.utc),
+            end_at=datetime(2031, 1, 11, 14, 0, tzinfo=timezone.utc),
+            base_price=Decimal("100000"),
+            status="scheduled",
+        )
+        db.add(showtime)
+        db.flush()
+        order = Order(
+            order_code=f"ORD-{uuid.uuid4().hex[:8].upper()}",
+            user_id=buyer.id,
+            showtime_id=showtime.id,
+            subtotal=Decimal("100000"),
+            discount=Decimal("0"),
+            total=Decimal("100000"),
+            payment_status="paid",
+            order_status="confirmed",
+            created_at=paid_at,
+        )
+        db.add(order)
+        db.flush()
+        db.add(Ticket(ticket_code=f"TK-{uuid.uuid4().hex[:8].upper()}", order_id=order.id, showtime_id=showtime.id, seat_id=seats[0].id, status="issued"))
+        db.commit()
+        cinema_id, hall_id = cinema.id, hall.id
+
+    with TestClient(app) as client:
+        headers = _admin_headers(client)
+        params = {"cinema_id": str(cinema_id)}
+
+        night = client.get("/api/v1/admin/dashboard", params={**params, "date_from": "2031-01-11", "date_to": "2031-01-11"}, headers=headers).json()
+        assert Decimal(night["revenue"]) == Decimal("100000")
+        assert night["revenue_by_day"][0]["date"] == "2031-01-11"
+        assert night["tickets_sold"] == 1
+        assert Decimal(night["occupancy_rate"]) == Decimal("25")
+
+        before = client.get("/api/v1/admin/dashboard", params={**params, "date_from": "2031-01-10", "date_to": "2031-01-10"}, headers=headers).json()
+        assert before["paid_orders"] == 0
+
+        halls = client.get("/api/v1/admin/dashboard/halls", params={**params, "date_from": "2031-01-11", "date_to": "2031-01-11"}, headers=headers).json()
+        assert len(halls) == 1
+        assert halls[0]["hall_id"] == str(hall_id)
+        assert (halls[0]["showtimes"], halls[0]["seats_offered"], halls[0]["tickets_sold"]) == (1, 4, 1)
+        assert Decimal(halls[0]["revenue"]) == Decimal("100000")

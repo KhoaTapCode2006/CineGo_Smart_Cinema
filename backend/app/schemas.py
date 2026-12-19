@@ -462,6 +462,98 @@ class AdminVoucherUpdate(BaseModel):
         return self
 
 
+class AdminShowtimeUpdate(BaseModel):
+    """Reschedule or reprice a showtime. Times move together; the hall stays the same."""
+
+    start_at: datetime | None = None
+    end_at: datetime | None = None
+    base_price: Decimal | None = Field(default=None, ge=0, max_digits=10, decimal_places=2)
+    language: str | None = Field(default=None, max_length=80)
+
+    @model_validator(mode="after")
+    def check_times(self) -> "AdminShowtimeUpdate":
+        if (self.start_at is None) != (self.end_at is None):
+            raise ValueError("start_at and end_at must be changed together")
+        if self.start_at and self.end_at:
+            if self.start_at.tzinfo is None or self.end_at.tzinfo is None:
+                raise ValueError("Showtime timestamps must include a timezone")
+            if self.end_at <= self.start_at:
+                raise ValueError("Showtime end must be after start")
+        return self
+
+
+class AdminShowtimeOut(BaseModel):
+    id: uuid.UUID
+    movie_id: uuid.UUID
+    movie_title: str
+    cinema_id: uuid.UUID
+    cinema_name: str
+    hall_id: uuid.UUID
+    hall_name: str
+    start_at: datetime
+    end_at: datetime
+    base_price: Decimal
+    language: str | None
+    status: str
+    tickets_sold: int
+    capacity: int
+
+
+class AdminHallOut(BaseModel):
+    id: uuid.UUID
+    cinema_id: uuid.UUID
+    cinema_name: str
+    name: str
+    hall_type: str
+    rows_count: int
+    columns_count: int
+    status: str
+    seat_count: int
+
+
+class AdminSeatOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    row_label: str
+    seat_number: int
+    seat_type: str
+    price_modifier: Decimal
+    status: str
+
+
+class AdminFoodOut(FoodOut):
+    stock: int
+    status: str
+
+
+class AdminVoucherOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    code: str
+    voucher_type: str
+    value: Decimal
+    min_order: Decimal
+    max_discount: Decimal
+    starts_at: datetime | None
+    ends_at: datetime | None
+    usage_limit: int | None
+    usage_count: int
+    status: str
+
+
+class HallPerformanceOut(BaseModel):
+    hall_id: uuid.UUID
+    hall_name: str
+    cinema_name: str
+    showtimes: int
+    seats_offered: int
+    tickets_sold: int
+    occupancy_rate: Decimal
+    revenue: Decimal
+
+
 class DashboardOut(BaseModel):
     revenue: Decimal
     tickets_sold: int
