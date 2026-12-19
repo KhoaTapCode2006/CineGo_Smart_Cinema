@@ -193,6 +193,56 @@ export async function updateVoucher(
   return data;
 }
 
+export type UserRole = 'customer' | 'staff' | 'admin';
+
+export interface AdminUserRow {
+  id: string;
+  full_name: string;
+  email: string;
+  phone: string | null;
+  role: UserRole | string;
+  status: 'active' | 'inactive' | 'locked' | string;
+  created_at: string;
+  locked_until: string | null;
+  paid_orders: number;
+  total_spent: string;
+}
+
+export interface AdminUserStats {
+  total: number;
+  customer: number;
+  staff: number;
+  admin: number;
+  blocked: number;
+}
+
+export const USERS_PAGE_SIZE = 50;
+
+export async function listAdminUsers(params: {
+  q?: string;
+  role?: UserRole;
+  status?: 'active' | 'blocked';
+  page?: number;
+}) {
+  const { data } = await apiClient.get<AdminUserRow[]>('/admin/users', {
+    params: { ...params, q: params.q || undefined, page_size: USERS_PAGE_SIZE },
+  });
+  return data;
+}
+
+export async function getAdminUserStats() {
+  const { data } = await apiClient.get<AdminUserStats>('/admin/users/stats');
+  return data;
+}
+
+export async function updateAdminUser(
+  id: string,
+  input: { role?: UserRole; status?: 'active' | 'locked' }
+) {
+  const { data } = await apiClient.patch<AdminUserRow>(`/admin/users/${id}`, input);
+  return data;
+}
+
 export async function listAdminCinemas() {
   const { data } = await apiClient.get<AdminCinema[]>('/admin/cinemas');
   return data;
@@ -231,6 +281,9 @@ export function describeAdminError(err: unknown): string {
     'Percentage voucher value cannot exceed 100': 'Voucher phần trăm không được vượt quá 100%.',
     'Voucher end must be after start': 'Ngày kết thúc phải sau ngày bắt đầu.',
     'Movie not found': 'Không tìm thấy phim.',
+    'User not found': 'Không tìm thấy người dùng.',
+    'Administrators cannot disable or demote themselves':
+      'Bạn không thể tự khoá hoặc hạ quyền tài khoản của chính mình.',
     'Food item not found': 'Không tìm thấy món.',
     'Voucher not found': 'Không tìm thấy voucher.',
   };

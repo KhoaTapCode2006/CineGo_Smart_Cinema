@@ -527,6 +527,22 @@ class AdminFoodOut(FoodOut):
     status: str
 
 
+class AdminUserOut(UserPublic):
+    """User row for the admin list, with purchase history and login lockout."""
+
+    locked_until: datetime | None = None
+    paid_orders: int = 0
+    total_spent: Decimal = Decimal("0")
+
+
+class AdminUserStats(BaseModel):
+    total: int
+    customer: int
+    staff: int
+    admin: int
+    blocked: int
+
+
 class AdminVoucherOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 

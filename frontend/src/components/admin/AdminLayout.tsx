@@ -39,7 +39,7 @@ const NAV_ITEMS: NavItem[] = [
   { to: '/admin/food', label: 'Bắp nước', icon: Popcorn },
   { to: '/admin/vouchers', label: 'Voucher', icon: TicketPercent },
   { to: '/admin/orders', label: 'Đơn hàng', icon: Receipt, soon: true },
-  { to: '/admin/users', label: 'Người dùng', icon: Users, soon: true },
+  { to: '/admin/users', label: 'Người dùng', icon: Users },
 ];
 
 interface AdminLayoutProps {
