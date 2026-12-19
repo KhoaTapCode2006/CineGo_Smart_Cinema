@@ -33,9 +33,11 @@ export const LoginPage: React.FC = () => {
     !rawRedirect.startsWith('/login') &&
     !rawRedirect.startsWith('/register')
       ? rawRedirect
-      : user?.role === 'staff'
-        ? '/staff/check-in'
-        : '/';
+      : user?.role === 'admin'
+        ? '/admin'
+        : user?.role === 'staff'
+          ? '/staff/check-in'
+          : '/';
 
   // If already logged in, navigate away
   React.useEffect(() => {

@@ -9,6 +9,11 @@ import TicketsPage from '../pages/TicketsPage';
 import SeatSelectionPage from '../pages/SeatSelectionPage';
 import CheckoutPage from '../pages/CheckoutPage';
 import StaffCheckInPage from '../pages/StaffCheckInPage';
+import AdminDashboardPage from '../pages/admin/AdminDashboardPage';
+import AdminShowtimesPage from '../pages/admin/AdminShowtimesPage';
+import AdminMoviesPage from '../pages/admin/AdminMoviesPage';
+import AdminFoodPage from '../pages/admin/AdminFoodPage';
+import AdminVouchersPage from '../pages/admin/AdminVouchersPage';
 import ProtectedRoute from '../components/auth/ProtectedRoute';
 import RoleRoute from '../components/auth/RoleRoute';
 import AuthInitializer from '../components/auth/AuthInitializer';
@@ -62,6 +67,46 @@ export const App: React.FC = () => {
               element={
                 <RoleRoute roles={['staff', 'admin']}>
                   <StaffCheckInPage />
+                </RoleRoute>
+              }
+            />
+            <Route
+              path="/admin"
+              element={
+                <RoleRoute roles={['admin']}>
+                  <AdminDashboardPage />
+                </RoleRoute>
+              }
+            />
+            <Route
+              path="/admin/showtimes"
+              element={
+                <RoleRoute roles={['admin']}>
+                  <AdminShowtimesPage />
+                </RoleRoute>
+              }
+            />
+            <Route
+              path="/admin/movies"
+              element={
+                <RoleRoute roles={['admin']}>
+                  <AdminMoviesPage />
+                </RoleRoute>
+              }
+            />
+            <Route
+              path="/admin/food"
+              element={
+                <RoleRoute roles={['admin']}>
+                  <AdminFoodPage />
+                </RoleRoute>
+              }
+            />
+            <Route
+              path="/admin/vouchers"
+              element={
+                <RoleRoute roles={['admin']}>
+                  <AdminVouchersPage />
                 </RoleRoute>
               }
             />

@@ -6,6 +6,37 @@
   --nav-h: 4rem;
 }
 
+/* Admin colour tokens (RGB triplets). Chart blues are the validated single-series slot for each surface. */
+.admin-root {
+  --a-bg: 7 9 19;
+  --a-surface: 13 17 38;
+  --a-raised: 22 27 52;
+  --a-border: 39 45 72;
+  --a-text: 241 245 249;
+  --a-muted: 148 163 184;
+  --a-subtle: 100 116 139;
+  --a-chart: 51 140 237;
+  --a-good: 52 211 153;
+  --a-warn: 251 191 36;
+  --a-bad: 248 113 113;
+  color-scheme: dark;
+}
+
+.admin-root[data-theme='light'] {
+  --a-bg: 243 245 249;
+  --a-surface: 255 255 255;
+  --a-raised: 241 244 248;
+  --a-border: 222 227 236;
+  --a-text: 15 23 42;
+  --a-muted: 71 85 105;
+  --a-subtle: 120 134 156;
+  --a-chart: 37 125 224;
+  --a-good: 4 120 87;
+  --a-warn: 180 83 9;
+  --a-bad: 185 28 28;
+  color-scheme: light;
+}
+
 @layer base {
   html,
   body {
