@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { Eye, EyeOff, Lock, Mail, AlertCircle, Loader2, LogIn } from 'lucide-react';
 import Navbar from '../components/layout/Navbar';
@@ -7,18 +8,36 @@ import AmbientEffects from '../components/effects/AmbientEffects';
 import { login as apiLogin } from '../api/auth';
 import { useAuthStore } from '../store/authStore';
 import CineGoLogo from '../components/CineGoLogo';
+import {
+  clearPostLogoutRedirect,
+  clearProfileQueryCache,
+  peekPostLogoutRedirect,
+} from '../utils/profile';
 
 export const LoginPage: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
+  const queryClient = useQueryClient();
   const [searchParams] = useSearchParams();
   const storeLogin = useAuthStore((state) => state.login);
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const user = useAuthStore((state) => state.user);
 
-  const [email, setEmail] = useState('');
+  const locationState = location.state as { email?: string } | null;
+  const [showPasswordChangedBanner] = useState(() => {
+    const pending = peekPostLogoutRedirect();
+    return searchParams.get('password_changed') === '1' || Boolean(pending?.passwordChanged);
+  });
+  const [email, setEmail] = useState(() => {
+    const pending = peekPostLogoutRedirect();
+    return locationState?.email ?? (pending?.passwordChanged ? pending.state?.email : undefined) ?? '';
+  });
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+
+  useEffect(() => {
+    clearPostLogoutRedirect();
+  }, []);
 
   const [fieldErrors, setFieldErrors] = useState<{ email?: string; password?: string }>({});
   const [serverError, setServerError] = useState<string | null>(null);
@@ -79,6 +98,7 @@ export const LoginPage: React.FC = () => {
         password,
       });
 
+      clearProfileQueryCache(queryClient);
       storeLogin(response);
       navigate(redirectTarget, { replace: true });
     } catch (err: any) {
@@ -131,6 +151,17 @@ export const LoginPage: React.FC = () => {
           {searchParams.get('registered') === '1' && (
             <div className="mb-5 p-3.5 rounded-btn bg-green-500/10 border border-green-500/30 text-green-300 text-xs sm:text-sm">
               Tạo tài khoản thành công! Vui lòng đăng nhập.
+            </div>
+          )}
+
+          {/* Password change notice if redirected from /profile */}
+          {showPasswordChangedBanner && (
+            <div
+              role="status"
+              className="mb-5 p-3.5 rounded-btn bg-green-500/10 border border-green-500/30 text-green-300 text-xs sm:text-sm"
+            >
+              Đổi mật khẩu thành công! Tất cả phiên đăng nhập trước đã được đăng xuất, vui lòng
+              đăng nhập lại bằng mật khẩu mới.
             </div>
           )}
 
