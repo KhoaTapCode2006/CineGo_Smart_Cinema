@@ -381,6 +381,18 @@ Triển khai dưới dạng **Render Web Service** bằng Blueprint [`render.yam
 | **Health Check Path** | `/health/live` |
 | **Environment Variables** | `ENVIRONMENT=production`, `DATABASE_URL`, `JWT_SECRET`, `QR_SIGNING_SECRET`, `CORS_ORIGINS` (bao gồm `https://cinegosmartcinema.vercel.app`), tùy chọn `FRONTEND_RESET_URL=https://cinegosmartcinema.vercel.app/reset-password` |
 
+### Triển khai Full-Stack trên Vercel Services (Mirror / Beta)
+
+Ngoài mô hình tách riêng Frontend (Vercel) + Backend (Render), hệ thống cũng có bản triển khai Full-Stack chạy chung cả Frontend (`frontend/`) và Backend (`backend/`) trên cùng một domain bằng **Vercel Services (Beta)** tại **[https://cinego-smart-cinema.vercel.app](https://cinego-smart-cinema.vercel.app)**:
+
+| Hạng mục | Cấu hình |
+| :--- | :--- |
+| **Live URL** | [https://cinego-smart-cinema.vercel.app](https://cinego-smart-cinema.vercel.app) |
+| **Vercel Project / Team** | `cinego1/cinego-smart-cinema` |
+| **Function Region** | `sin1` (Singapore — đặt sát Supabase `ap-southeast-1`) |
+| **Services** | `frontend` (`root: "frontend"`, `VITE_API_URL=/api/v1`) + `backend` (`root: "backend"`, `entrypoint: "app.main:app"`) |
+| **Lệnh deploy CLI** | `vercel deploy --prod` |
+
 ### Tài liệu tham khảo
 
 | Tài liệu | Nội dung |
