@@ -4,6 +4,8 @@ Base path: `/api/v1`. FastAPI-generated OpenAPI is available at `/docs` and `/op
 
 The API reflects the CineGo Vision, UC-01–UC-12, FEAT-01–FEAT-28, and the project constraints: role separation, 5-minute seat holds, server-side pricing, simulated payment only, non-reusable QR tickets, and no real payment credentials.
 
+> **Production frontend:** Deployed on Vercel at [https://cinegosmartcinema.vercel.app/](https://cinegosmartcinema.vercel.app/). Production backend deployments should include `https://cinegosmartcinema.vercel.app` in `CORS_ORIGINS` and set `FRONTEND_RESET_URL=https://cinegosmartcinema.vercel.app/reset-password` when SMTP is enabled.
+
 ## Authentication and permissions
 
 Send `Authorization: Bearer <access_token>` on protected routes. Login tokens expire after 30 minutes by default and are validated against a server-side session on every request; `POST /auth/logout` revokes the current session. Invalid credentials always return the same response. Five failed password attempts temporarily lock that account for 15 minutes.

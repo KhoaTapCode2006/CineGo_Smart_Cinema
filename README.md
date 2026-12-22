@@ -6,6 +6,7 @@
 
 <br/>
 
+<a href="https://cinegosmartcinema.vercel.app/"><img src="https://img.shields.io/badge/Live%20Demo-000000?style=for-the-badge&logo=vercel&logoColor=white" /></a>
 <a href="https://github.com/KhoaTapCode2006/CineGo_Smart_Cinema"><img src="https://img.shields.io/badge/GitHub%20Repo-181717?style=for-the-badge&logo=github&logoColor=white" /></a>
 <a href="frontend/README.md"><img src="https://img.shields.io/badge/Frontend%20Docs-20232A?style=for-the-badge&logo=react&logoColor=61DAFB" /></a>
 <a href="backend/README.md"><img src="https://img.shields.io/badge/Backend%20Docs-009688?style=for-the-badge&logo=fastapi&logoColor=white" /></a>
@@ -20,7 +21,8 @@
 <img src="https://img.shields.io/badge/Backend-FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white" />
 <img src="https://img.shields.io/badge/Database-PostgreSQL%20(Supabase)-4169E1?style=flat-square&logo=postgresql&logoColor=white" />
 <img src="https://img.shields.io/badge/Realtime-WebSocket-FFCA28?style=flat-square&logo=socketdotio&logoColor=black" />
-<img src="https://img.shields.io/badge/Deploy-Render-46E3B7?style=flat-square&logo=render&logoColor=black" />
+<img src="https://img.shields.io/badge/Frontend%20Deploy-Vercel-000000?style=flat-square&logo=vercel&logoColor=white" />
+<img src="https://img.shields.io/badge/Backend%20Deploy-Render-46E3B7?style=flat-square&logo=render&logoColor=black" />
 
 <br/><br/>
 
@@ -165,12 +167,13 @@ Kiến trúc hệ thống được thiết kế chú trọng vào độ tin cậ
     <td width="50%" valign="top" style="padding: 15px; border: 1px solid #30363d; border-radius: 6px;">
       <h3 style="margin-top: 0; color: #61dafb;">Testing &amp; Deployment</h3>
       <p style="color: #8b949e; font-size: 14px; min-height: 80px;">
-        Đảm bảo chất lượng qua kiểm thử đơn vị &amp; tích hợp hai đầu, tích hợp nguồn dữ liệu phim TMDB và cấu hình triển khai tự động trên Render.
+        Đảm bảo chất lượng qua kiểm thử đơn vị &amp; tích hợp hai đầu, nguồn dữ liệu phim TMDB và triển khai trên Vercel (Frontend) kết hợp Render (Backend).
       </p>
       <br />
       <a href="https://pytest.org/"><img src="https://img.shields.io/badge/Pytest-0A9EDC?style=flat-square&logo=pytest&logoColor=white" /></a>
       <a href="https://vitest.dev/"><img src="https://img.shields.io/badge/Vitest-6E9F18?style=flat-square&logo=vitest&logoColor=white" /></a>
       <a href="https://testing-library.com/"><img src="https://img.shields.io/badge/Testing_Library-E33332?style=flat-square&logo=testinglibrary&logoColor=white" /></a>
+      <a href="https://vercel.com/"><img src="https://img.shields.io/badge/Vercel-000000?style=flat-square&logo=vercel&logoColor=white" /></a>
       <a href="https://render.com/"><img src="https://img.shields.io/badge/Render-46E3B7?style=flat-square&logo=render&logoColor=black" /></a>
       <a href="https://developer.themoviedb.org/"><img src="https://img.shields.io/badge/TMDB_API-01B4E4?style=flat-square&logo=themoviedatabase&logoColor=white" /></a>
     </td>
@@ -189,6 +192,7 @@ Kiến trúc hệ thống được thiết kế chú trọng vào độ tin cậ
 - [`frontend/README.md`](frontend/README.md) — *Tài liệu chi tiết giao diện, luồng người dùng và danh sách tài khoản demo*
 - [`frontend/package.json`](frontend/package.json) — *Khai báo thư viện npm và các scripts (`dev`, `build`, `test`)*
 - [`frontend/vite.config.ts`](frontend/vite.config.ts) — *Cấu hình bundler Vite và môi trường chạy*
+- [`frontend/vercel.json`](frontend/vercel.json) — *Cấu hình rewrite route SPA về `index.html` khi triển khai trên Vercel*
 - [`frontend/src/api/`](frontend/src/api/) — *Tầng gọi REST API backend qua Axios (auth, catalog, booking, orders, tickets, staff, admin)*
 - [`frontend/src/components/`](frontend/src/components/) — *UI components tái sử dụng theo từng module (layout, booking, detail, tickets, staff, admin, auth)*
 - [`frontend/src/pages/`](frontend/src/pages/) — *22 route giao diện cho Guest, Customer, Staff và Admin*
@@ -352,6 +356,19 @@ npm run build   # Kiểm tra TypeScript (tsc --noEmit) và build production
 
 ## Triển khai & Tài liệu hệ thống
 
+### Triển khai Frontend trên Vercel
+
+Ứng dụng Frontend được triển khai trực tuyến trên **Vercel** tại **[https://cinegosmartcinema.vercel.app/](https://cinegosmartcinema.vercel.app/)**:
+
+| Hạng mục | Cấu hình |
+| :--- | :--- |
+| **Live URL** | [https://cinegosmartcinema.vercel.app/](https://cinegosmartcinema.vercel.app/) |
+| **Root Directory** | `frontend` |
+| **Build Command** | `npm run build` |
+| **Output Directory** | `dist` |
+| **SPA Routing** | [`frontend/vercel.json`](frontend/vercel.json) (`rewrites` mọi đường dẫn về `/index.html`) |
+| **Environment Variables** | `VITE_API_URL`, `VITE_SOCKET_URL`, `VITE_USE_MOCK=false` |
+
 ### Triển khai Backend trên Render
 
 Triển khai dưới dạng **Render Web Service** bằng Blueprint [`render.yaml`](render.yaml) hoặc cấu hình thủ công:
@@ -362,7 +379,7 @@ Triển khai dưới dạng **Render Web Service** bằng Blueprint [`render.yam
 | **Build Command** | `pip install -r requirements.txt` |
 | **Start Command** | `uvicorn app.main:app --host 0.0.0.0 --port $PORT` |
 | **Health Check Path** | `/health/live` |
-| **Environment Variables** | `ENVIRONMENT=production`, `DATABASE_URL`, `JWT_SECRET`, `QR_SIGNING_SECRET`, `CORS_ORIGINS` |
+| **Environment Variables** | `ENVIRONMENT=production`, `DATABASE_URL`, `JWT_SECRET`, `QR_SIGNING_SECRET`, `CORS_ORIGINS` (bao gồm `https://cinegosmartcinema.vercel.app`), tùy chọn `FRONTEND_RESET_URL=https://cinegosmartcinema.vercel.app/reset-password` |
 
 ### Tài liệu tham khảo
 

@@ -5,7 +5,7 @@ _Cập nhật: 20/12/2026 — cập nhật kèm nhánh `feature/customer-orders-
 ## Tóm tắt
 
 - **Backend (FastAPI):** đủ chức năng MVP — 60 endpoint REST (gồm 2 endpoint health) + 1 WebSocket. Test: **29/29 pass**.
-- **Frontend (React):** đủ 22 route cho cả 4 vai trò (khách, khách hàng, nhân viên, admin). Test: **140/140 pass**, `tsc` và `vite build` không lỗi.
+- **Frontend (React):** đủ 22 route cho cả 4 vai trò (khách, khách hàng, nhân viên, admin). Test: **140/140 pass**, `tsc` và `vite build` không lỗi. Đã deploy trên Vercel tại [https://cinegosmartcinema.vercel.app/](https://cinegosmartcinema.vercel.app/).
 - **Còn lại:** chốt các nhánh làm trùng với `main`, kiểm tra giao diện trên trình duyệt.
 
 ## Backend
@@ -38,6 +38,7 @@ _Cập nhật: 20/12/2026 — cập nhật kèm nhánh `feature/customer-orders-
 | Soát vé `/staff/check-in` (camera QR hoặc nhập mã) | ✅ Xong | Cho staff và admin |
 | Quản trị `/admin`: dashboard, phim, rạp & phòng & ghế, suất chiếu, đồ ăn & voucher, đơn hàng, người dùng | ✅ Xong | Voucher quản lý trong trang Đồ ăn; hỗ trợ chỉnh sửa thuộc tính phòng chiếu và sơ đồ ghế |
 | Trang lịch sử đơn riêng `/orders`, `/orders/:orderId` | ✅ Xong | Lọc trạng thái, phân trang, thanh toán lại đơn chờ, huỷ đơn xác nhận 2 bước, chuyển thẳng sang vé QR, cô lập cache theo tài khoản & đồng bộ phiên đa tab |
+| Triển khai Vercel (`frontend/vercel.json`) | ✅ Đã deploy | [https://cinegosmartcinema.vercel.app/](https://cinegosmartcinema.vercel.app/) |
 
 ## Nhánh chưa merge
 

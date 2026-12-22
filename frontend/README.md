@@ -6,6 +6,7 @@
 
 <br/>
 
+<a href="https://cinegosmartcinema.vercel.app/"><img src="https://img.shields.io/badge/Live%20Demo-000000?style=for-the-badge&logo=vercel&logoColor=white" /></a>
 <a href="../README.md"><img src="https://img.shields.io/badge/Root%20Repo-181717?style=for-the-badge&logo=github&logoColor=white" /></a>
 <a href="../backend/README.md"><img src="https://img.shields.io/badge/Backend%20Docs-009688?style=for-the-badge&logo=fastapi&logoColor=white" /></a>
 <a href="../docs/API.md"><img src="https://img.shields.io/badge/API%20Contract-4169E1?style=for-the-badge&logo=postgresql&logoColor=white" /></a>
@@ -21,6 +22,7 @@
 <img src="https://img.shields.io/badge/Server%20State-TanStack%20Query-FF4154?style=flat-square&logo=reactquery&logoColor=white" />
 <img src="https://img.shields.io/badge/Client%20State-Zustand-443E38?style=flat-square" />
 <img src="https://img.shields.io/badge/Testing-Vitest-6E9F18?style=flat-square&logo=vitest&logoColor=white" />
+<img src="https://img.shields.io/badge/Deploy-Vercel-000000?style=flat-square&logo=vercel&logoColor=white" />
 
 <br/><br/>
 
@@ -257,6 +259,7 @@ Kiến trúc giao diện tập trung vào đồng bộ trạng thái tức thờ
 - [`vite.config.ts`](vite.config.ts) — *Cấu hình Vite bundler và môi trường kiểm thử Vitest*
 - [`tailwind.config.js`](tailwind.config.js) — *Design tokens, màu sắc cinematic dark theme và font chữ*
 - [`tsconfig.json`](tsconfig.json) — *Cấu hình trình biên dịch TypeScript*
+- [`vercel.json`](vercel.json) — *Cấu hình rewrite mọi route SPA về `/index.html` khi triển khai trên Vercel*
 - [`.env.example`](.env.example) — *Mẫu biến môi trường frontend*
 
 </details>
@@ -360,6 +363,22 @@ VITE_USE_MOCK=false
 | `VITE_API_URL` | `http://localhost:8000/api/v1` | Đường dẫn gốc của FastAPI backend |
 | `VITE_SOCKET_URL` | `http://localhost:8000` | Địa chỉ máy chủ WebSocket cho sơ đồ ghế thời gian thực |
 | `VITE_USE_MOCK` | `false` | `false`: kết nối backend thật; `true`: chỉ phần danh mục phim dùng dữ liệu mẫu nội bộ |
+
+---
+
+## Triển khai (Vercel)
+
+Ứng dụng được triển khai trực tuyến trên **Vercel** tại **[https://cinegosmartcinema.vercel.app/](https://cinegosmartcinema.vercel.app/)**:
+
+| Hạng mục | Cấu hình |
+| :--- | :--- |
+| **Live URL** | [https://cinegosmartcinema.vercel.app/](https://cinegosmartcinema.vercel.app/) |
+| **Root Directory** | `frontend` |
+| **Framework Preset** | `Vite` |
+| **Build Command** | `npm run build` |
+| **Output Directory** | `dist` |
+| **SPA Fallback** | [`vercel.json`](vercel.json) (`rewrites` mọi route về `/index.html`) |
+| **Environment Variables** | `VITE_API_URL`, `VITE_SOCKET_URL`, `VITE_USE_MOCK=false` |
 
 ---
 

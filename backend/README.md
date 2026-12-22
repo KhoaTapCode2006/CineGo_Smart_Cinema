@@ -6,6 +6,7 @@
 
 <br/>
 
+<a href="https://cinegosmartcinema.vercel.app/"><img src="https://img.shields.io/badge/Live%20Demo-000000?style=for-the-badge&logo=vercel&logoColor=white" /></a>
 <a href="../README.md"><img src="https://img.shields.io/badge/Root%20Repo-181717?style=for-the-badge&logo=github&logoColor=white" /></a>
 <a href="../docs/API.md"><img src="https://img.shields.io/badge/API%20Contract-009688?style=for-the-badge&logo=fastapi&logoColor=white" /></a>
 <a href="../docs/DATABASE.md"><img src="https://img.shields.io/badge/Database%20ERD-4169E1?style=for-the-badge&logo=postgresql&logoColor=white" /></a>
@@ -345,7 +346,7 @@ Toàn bộ endpoint nghiệp vụ nằm dưới tiền tố `/api/v1` (riêng `/
 > [!IMPORTANT]
 > - `DATABASE_URL` phải trỏ tới **PostgreSQL** (trên Supabase, ưu tiên URL **direct** hoặc **session pooler**, mã hóa URL nếu mật khẩu có ký tự đặc biệt).
 > - `JWT_SECRET` và `QR_SIGNING_SECRET` bắt buộc là **hai giá trị khác nhau**, độ dài tối thiểu **32 ký tự**.
-> - Cấu hình đúng `CORS_ORIGINS` cho frontend local; chế độ `ENVIRONMENT=production` sẽ **cấm wildcard `*` CORS** và **tắt `/docs`, `/redoc`, `/openapi.json`**.
+> - Cấu hình đúng `CORS_ORIGINS` cho frontend local và domain production trên Vercel (`https://cinegosmartcinema.vercel.app`); chế độ `ENVIRONMENT=production` sẽ **cấm wildcard `*` CORS** và **tắt `/docs`, `/redoc`, `/openapi.json`**.
 
 ### Yêu cầu
 
@@ -414,7 +415,7 @@ JWT_ACCESS_TOKEN_MINUTES=30
 QR_SIGNING_SECRET=replace-with-a-different-32-byte-random-secret
 SEAT_HOLD_MINUTES=5
 MAX_SEATS_PER_ORDER=8
-CORS_ORIGINS=http://localhost:3000,http://localhost:5173
+CORS_ORIGINS=http://localhost:3000,http://localhost:5173   # Production thêm: https://cinegosmartcinema.vercel.app
 
 # Tùy chọn: TMDB Read Access Token để import phim
 TMDB_API_READ_ACCESS_TOKEN=
@@ -425,7 +426,7 @@ SMTP_PORT=587
 SMTP_USERNAME=
 SMTP_PASSWORD=
 SMTP_FROM_EMAIL=
-FRONTEND_RESET_URL=
+FRONTEND_RESET_URL=   # Production: https://cinegosmartcinema.vercel.app/reset-password
 ```
 
 ---
@@ -537,7 +538,7 @@ pytest
 
 ### Điểm lưu ý khi tích hợp Frontend
 
-Backend được thiết kế phục vụ trực tiếp ứng dụng [`frontend/`](../frontend/README.md) cho các luồng:
+Backend được thiết kế phục vụ trực tiếp ứng dụng [`frontend/`](../frontend/README.md) (đã deploy trên Vercel tại **[https://cinegosmartcinema.vercel.app/](https://cinegosmartcinema.vercel.app/)** — nhớ whitelist origin này trong `CORS_ORIGINS` ở môi trường production) cho các luồng:
 - Xác thực, duy trì và thu hồi phiên đăng nhập
 - Duyệt danh mục phim, rạp và lịch chiếu
 - Chọn ghế kèm giữ chỗ tạm thời và cập nhật trực tiếp qua WebSocket
