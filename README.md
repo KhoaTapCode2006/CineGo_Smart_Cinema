@@ -458,6 +458,25 @@ Triển khai dưới dạng **Render Web Service** bằng Blueprint [`render.yam
       </p>
     </td>
   </tr>
+  <tr>
+    <td width="50%" valign="top" style="padding: 15px; border: 1px solid #30363d;">
+      <table style="border: none; margin: 0; padding: 0;">
+        <tr>
+          <td valign="middle" style="border: none; padding: 0 12px 0 0;">
+            <img src="https://avatars.githubusercontent.com/u/225505289?v=4" width="70" height="70" />
+          </td>
+          <td valign="middle" style="border: none; padding: 0; line-height: 1.4;">
+            <strong style="font-size: 16px; color: #58a6ff;">Lê Nguyễn Gia Huy</strong><br/>
+            <a href="https://github.com/lehuy9742" style="font-size: 13px; color: #8b949e; text-decoration: none;">@lehuy9742</a>
+          </td>
+        </tr>
+      </table>
+      <p style="font-size: 13.5px; color: #c9d1d9; margin-top: 12px; line-height: 1.5; text-align: justify;">
+        Phát triển và hoàn thiện kiểm tra dữ liệu &amp; điều hướng trang hồ sơ người dùng (<code>/profile</code>), xử lý trạng thái lỗi khoảng ngày trên Admin Dashboard và khắc phục các lỗi giao diện/kiểm thử.
+      </p>
+    </td>
+    <td width="50%" valign="top" style="border: none; background: transparent;"></td>
+  </tr>
 </table>
 
 ---
