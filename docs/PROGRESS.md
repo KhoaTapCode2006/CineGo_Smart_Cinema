@@ -1,12 +1,12 @@
 # Tiến độ dự án CineGo Smart Cinema
 
-_Cập nhật: 20/12/2026 — cập nhật kèm nhánh `feature/customer-orders-ui` (đã đồng bộ với `main` tại commit `64d7919`, sau PR #12)_
+_Cập nhật: 22/12/2026 — đồng bộ với `main` tại commit `aac496c`, đã hoàn tất 8/8 task sửa lỗi PA5 và triển khai Production_
 
 ## Tóm tắt
 
-- **Backend (FastAPI):** đủ chức năng MVP — 60 endpoint REST (gồm 2 endpoint health) + 1 WebSocket. Test: **29/29 pass**.
-- **Frontend (React):** đủ 22 route cho cả 4 vai trò (khách, khách hàng, nhân viên, admin). Test: **140/140 pass**, `tsc` và `vite build` không lỗi. Đã deploy trên Vercel tại [https://cinegosmartcinema.vercel.app/](https://cinegosmartcinema.vercel.app/).
-- **Còn lại:** chốt các nhánh làm trùng với `main`, kiểm tra giao diện trên trình duyệt.
+- **Backend (FastAPI):** đủ chức năng MVP — 60 endpoint REST (gồm 2 endpoint health) + 1 WebSocket. Test: **32/32 pass** (`pytest`).
+- **Frontend (React):** đủ 22 route cho cả 4 vai trò (khách, khách hàng, nhân viên, admin). Test: **172/172 pass** (30 file test `Vitest`), `tsc --noEmit` và `vite build` không lỗi. Đã deploy trên Vercel tại [https://cinegosmartcinema.vercel.app/](https://cinegosmartcinema.vercel.app/) (và bản Full-Stack Vercel Services tại [https://cinego-smart-cinema.vercel.app](https://cinego-smart-cinema.vercel.app), vùng `sin1` Singapore).
+- **Còn lại:** re-test thủ công & cập nhật trạng thái `Pass` trên bảng PA5/SharePoint, chốt các nhánh Git làm trùng với `main`.
 
 ## Backend
 
@@ -20,7 +20,8 @@ _Cập nhật: 20/12/2026 — cập nhật kèm nhánh `feature/customer-orders-
 | Soát vé: quét QR hoặc nhập mã vé, danh sách suất chiếu cho nhân viên | ✅ Xong | |
 | Admin: phim, rạp, phòng & sơ đồ ghế (tạo/sửa), suất chiếu (tạo/sửa/huỷ), đồ ăn, voucher, người dùng, đơn hàng, dashboard | ✅ Xong | Có đủ API danh sách (`GET`), chỉnh sửa phòng chiếu (`PATCH /admin/halls/{hall_id}`) và cập nhật sơ đồ ghế (`PUT /admin/halls/{hall_id}/seats`) cho giao diện admin |
 | Import phim từ TMDB, seed dữ liệu demo | ✅ Xong | |
-| Triển khai Render (`render.yaml`) | ✅ Có cấu hình | |
+| Triển khai Render (`render.yaml`) | ✅ Có cấu hình | Blueprint Web Service cho backend |
+| Triển khai Full-Stack Vercel Services | ✅ Đã deploy | [https://cinego-smart-cinema.vercel.app](https://cinego-smart-cinema.vercel.app) (region `sin1`, chạy chung Frontend + Backend) |
 
 ## Frontend
 
@@ -58,6 +59,6 @@ Khu admin, hồ sơ và quên mật khẩu đã vào `main` qua PR #8. Các nhá
 
 ## Đề xuất bước tiếp theo
 
-1. Mở app trên trình duyệt kiểm tra trang chủ, chi tiết phim (chọn rạp), lịch sử/chi tiết đơn hàng (`/orders`, `/orders/:orderId`), quản trị phòng & sơ đồ ghế (`/admin/cinemas`) và navbar.
-2. Chốt và đóng nhánh làm trùng còn lại (`feature/admin`).
-3. Xem lại và merge nhánh `test`; chạy test chức năng trên dữ liệu demo.
+1. Re-test thủ công các ca PA5 trên bản Production live và cập nhật kết quả sang `Pass` trên SharePoint `test-cases.xlsx`.
+2. Chốt và đóng các nhánh Git cũ / làm trùng (`feature/admin`, `test`, các nhánh `fix/*` đã merge).
+3. Nếu lịch bảo vệ sang tháng 01/2027, chạy `python -m app.seed_demo --until 2027-01-31` để gia hạn suất chiếu demo.

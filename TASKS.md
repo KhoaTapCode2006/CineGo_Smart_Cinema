@@ -1,6 +1,10 @@
 # TASKS — Kế hoạch sửa toàn bộ lỗi phát hiện từ kiểm thử PA5 (`CineGo_Smart_Cinema`)
 
-> **Mục tiêu:** Tài liệu hướng dẫn chi tiết cho agent thực thi để sửa dứt điểm **toàn bộ các lỗi được phát hiện** trong đợt kiểm thử PA5 (gồm 6 lỗi trực tiếp từ 5 UC vừa kiểm thử tại [PA5_Test_Report_5_UCs.md](PA5_Test_Report_5_UCs.md) và các lỗi còn tồn đọng đã ghi nhận trên SharePoint `test-cases.xlsx`).
+> **Trạng thái tổng thể (cập nhật 22/12/2026):** ✅ **Đã hoàn tất 8/8 Tasks trong mã nguồn `main`** (kèm regression tests).
+> - **Kiểm thử tự động đã xác minh:** Backend `pytest` **32/32 pass**, Frontend `npm run build` **0 lỗi**, Frontend `npm test` **172/172 pass** (30 file test).
+> - **Bước cuối còn lại:** Re-test thủ công trên bản live và cập nhật cột `Status` sang `Pass` trên SharePoint `test-cases.xlsx`.
+>
+> **Mục tiêu:** Tài liệu hướng dẫn chi tiết cho agent thực thi để sửa dứt điểm **toàn bộ các lỗi được phát hiện** trong đợt kiểm thử PA5 (gồm 6 lỗi trực tiếp từ 5 UC vừa kiểm thử tại `PA5_Test_Report_5_UCs.md` và các lỗi còn tồn đọng đã ghi nhận trên SharePoint `test-cases.xlsx`).
 >
 > **Quy tắc thực thi:**
 > - Không phá vỡ API contract hoặc các unit/integration tests hiện có.
@@ -9,24 +13,24 @@
 
 ---
 
-## Tổng quan 8 Tasks
+## Tổng quan 8 Tasks (8/8 hoàn thành trong mã nguồn)
 
-| # | Mức độ | Mã lỗi | Tóm tắt lỗi | File chính bị ảnh hưởng |
-| :---: | :---: | :--- | :--- | :--- |
-| **1** | **Critical** | `BUG-UC11.1-01`, `BUG-UC11.3-01`, `BUG-UC11.4-01`, `BUG-UC02.1-01` | Render trực tiếp mảng object HTTP 422 từ FastAPI (`err?.response?.data?.detail`) gây **crash trắng trang React** hoặc `TypeError: detail.toLowerCase is not a function`; thiếu validate client-side cho số thập phân/số âm/token ngắn | `frontend/src/utils/errors.ts` *(mới)*, `ResetPasswordPage.tsx`, `ProfilePage.tsx`, `AdminMoviesPage.tsx`, `AdminShowtimesPage.tsx`, `AdminFoodPage.tsx`, `AdminCinemasPage.tsx`, `AdminOrdersPage.tsx`, `AdminUsersPage.tsx` |
-| **2** | **High** | `BUG-UC11.2-01` | Toàn bộ lỗi validation & HTTP 409 khi tạo/sửa rạp và phòng chiếu bị **ẩn sau backdrop mờ của modal** | `frontend/src/pages/admin/AdminCinemasPage.tsx` |
-| **3** | **High** | `BUG-UC11.3-02` | Hủy suất chiếu đã có vé bán (`2 / 55`) thất bại im lặng (HTTP 409), không hiện thông báo lỗi và modal bị kẹt mở | `frontend/src/pages/admin/AdminShowtimesPage.tsx` |
-| **4** | **Medium** | `BUG-UC10-01` | `/staff/check-in` thiếu bộ chọn suất chiếu đang hoạt động (`showtime_id`) để chặn vé sai suất trước khi check-in (UC-10 AF 14.2.2.3) | `frontend/src/api/staff.ts`, `frontend/src/pages/StaffCheckInPage.tsx` |
-| **5** | **Medium** | `BUG-UC11.4-02` | `openEditVoucher` gán `setVEndsLocal('')` làm **mất hạn sử dụng (`ends_at`)** hiện có của voucher khi sửa | `frontend/src/pages/admin/AdminFoodPage.tsx` |
-| **6** | **Medium** | `BUG-UC12-01` | Khi lọc khoảng ngày không hợp lệ (`date_from > date_to`), Dashboard hiển thị nhầm hộp lỗi API `"Không thể tải dữ liệu Dashboard."` | `frontend/src/pages/admin/AdminDashboardPage.tsx` |
-| **7** | **Medium** | `BUG-UC04-01`, `BUG-UC04-02` | `/cinemas` không xử lý `isError` (hiển thị nhầm `"0 cụm rạp"` khi API sập); lỗi UI nhỏ tên phòng `Hall 1/2` và badge `"Đang mở cửa"` xuống dòng | `frontend/src/pages/CinemasPage.tsx` |
-| **8** | **Low** | *(Ghi chú UC-11.1 / UC-12)* | Đăng nhập Admin không có `?redirect=` chuyển về `/` thay vì `/admin` | `frontend/src/pages/LoginPage.tsx` |
+| # | Trạng thái | Mức độ | Mã lỗi | Tóm tắt lỗi | File chính bị ảnh hưởng |
+| :---: | :---: | :---: | :--- | :--- | :--- |
+| **1** | ✅ Xong | **Critical** | `BUG-UC11.1-01`, `BUG-UC11.3-01`, `BUG-UC11.4-01`, `BUG-UC02.1-01` | Render trực tiếp mảng object HTTP 422 từ FastAPI (`err?.response?.data?.detail`) gây **crash trắng trang React** hoặc `TypeError: detail.toLowerCase is not a function`; thiếu validate client-side cho số thập phân/số âm/token ngắn | `frontend/src/utils/errors.ts` *(mới)*, `ResetPasswordPage.tsx`, `ProfilePage.tsx`, `AdminMoviesPage.tsx`, `AdminShowtimesPage.tsx`, `AdminFoodPage.tsx`, `AdminCinemasPage.tsx`, `AdminOrdersPage.tsx`, `AdminUsersPage.tsx` |
+| **2** | ✅ Xong | **High** | `BUG-UC11.2-01` | Toàn bộ lỗi validation & HTTP 409 khi tạo/sửa rạp và phòng chiếu bị **ẩn sau backdrop mờ của modal** | `frontend/src/pages/admin/AdminCinemasPage.tsx` |
+| **3** | ✅ Xong | **High** | `BUG-UC11.3-02` | Hủy suất chiếu đã có vé bán (`2 / 55`) thất bại im lặng (HTTP 409), không hiện thông báo lỗi và modal bị kẹt mở | `frontend/src/pages/admin/AdminShowtimesPage.tsx` |
+| **4** | ✅ Xong | **Medium** | `BUG-UC10-01` | `/staff/check-in` thiếu bộ chọn suất chiếu đang hoạt động (`showtime_id`) để chặn vé sai suất trước khi check-in (UC-10 AF 14.2.2.3) | `frontend/src/api/staff.ts`, `frontend/src/pages/StaffCheckInPage.tsx` |
+| **5** | ✅ Xong | **Medium** | `BUG-UC11.4-02` | `openEditVoucher` gán `setVEndsLocal('')` làm **mất hạn sử dụng (`ends_at`)** hiện có của voucher khi sửa | `frontend/src/pages/admin/AdminFoodPage.tsx` |
+| **6** | ✅ Xong | **Medium** | `BUG-UC12-01` | Khi lọc khoảng ngày không hợp lệ (`date_from > date_to`), Dashboard hiển thị nhầm hộp lỗi API `"Không thể tải dữ liệu Dashboard."` | `frontend/src/pages/admin/AdminDashboardPage.tsx` |
+| **7** | ✅ Xong | **Medium** | `BUG-UC04-01`, `BUG-UC04-02` | `/cinemas` không xử lý `isError` (hiển thị nhầm `"0 cụm rạp"` khi API sập); lỗi UI nhỏ tên phòng `Hall 1/2` và badge `"Đang mở cửa"` xuống dòng | `frontend/src/pages/CinemasPage.tsx` |
+| **8** | ✅ Xong | **Low** | *(Ghi chú UC-11.1 / UC-12)* | Đăng nhập Admin không có `?redirect=` chuyển về `/` thay vì `/admin` | `frontend/src/pages/LoginPage.tsx` |
 
 *(Ngoài ra có thể cân nhắc xử lý thêm nếu còn thời gian: `BUG-UC03-01` trong `frontend/src/api/catalog.ts` và warning nhỏ React `fetchPriority` trong Hero slide.)*
 
 ---
 
-## Task 1 — Chuẩn hóa xử lý lỗi API 422 & bổ sung validation phía Frontend *(Critical)*
+## ✅ Task 1 — Chuẩn hóa xử lý lỗi API 422 & bổ sung validation phía Frontend *(Critical — Đã hoàn thành)*
 
 **Mã lỗi liên quan:** `BUG-UC11.1-01`, `BUG-UC11.3-01`, `BUG-UC11.4-01`, `BUG-UC02.1-01` *(+ phòng ngừa tương tự ở `ProfilePage`, `AdminCinemasPage`, `AdminOrdersPage`, `AdminUsersPage`)*
 
@@ -112,7 +116,7 @@
 
 ---
 
-## Task 2 — Hiển thị lỗi ngay bên trong modal trên `/admin/cinemas` *(High)*
+## ✅ Task 2 — Hiển thị lỗi ngay bên trong modal trên `/admin/cinemas` *(High — Đã hoàn thành)*
 
 **Mã lỗi liên quan:** `BUG-UC11.2-01`
 
@@ -147,7 +151,7 @@
 
 ---
 
-## Task 3 — Hiển thị lỗi khi hủy suất chiếu đã bán vé trên `/admin/showtimes` *(High)*
+## ✅ Task 3 — Hiển thị lỗi khi hủy suất chiếu đã bán vé trên `/admin/showtimes` *(High — Đã hoàn thành)*
 
 **Mã lỗi liên quan:** `BUG-UC11.3-02`
 
@@ -187,7 +191,7 @@
 
 ---
 
-## Task 4 — Bổ sung chọn suất chiếu đang hoạt động trên `/staff/check-in` *(Medium)*
+## ✅ Task 4 — Bổ sung chọn suất chiếu đang hoạt động trên `/staff/check-in` *(Medium — Đã hoàn thành)*
 
 **Mã lỗi liên quan:** `BUG-UC10-01`
 
@@ -217,7 +221,7 @@
 
 ---
 
-## Task 5 — Không làm mất hạn sử dụng (`ends_at`) khi sửa voucher *(Medium)*
+## ✅ Task 5 — Không làm mất hạn sử dụng (`ends_at`) khi sửa voucher *(Medium — Đã hoàn thành)*
 
 **Mã lỗi liên quan:** `BUG-UC11.4-02`
 
@@ -236,7 +240,7 @@
 
 ---
 
-## Task 6 — Không hiển thị nhầm lỗi API khi khoảng ngày lọc Dashboard không hợp lệ *(Medium)*
+## ✅ Task 6 — Không hiển thị nhầm lỗi API khi khoảng ngày lọc Dashboard không hợp lệ *(Medium — Đã hoàn thành)*
 
 **Mã lỗi liên quan:** `BUG-UC12-01`
 
@@ -257,7 +261,7 @@
 
 ---
 
-## Task 7 — Xử lý trạng thái lỗi API & tinh chỉnh UI trang `/cinemas` *(Medium)*
+## ✅ Task 7 — Xử lý trạng thái lỗi API & tinh chỉnh UI trang `/cinemas` *(Medium — Đã hoàn thành)*
 
 **Mã lỗi liên quan:** `BUG-UC04-01`, `BUG-UC04-02`
 
@@ -280,7 +284,7 @@
 
 ---
 
-## Task 8 — Chuyển hướng mặc định về `/admin` sau khi Admin đăng nhập *(Low)*
+## ✅ Task 8 — Chuyển hướng mặc định về `/admin` sau khi Admin đăng nhập *(Low — Đã hoàn thành)*
 
 ### 8.1 File liên quan
 - `frontend/src/pages/LoginPage.tsx` (dòng `38-55`, `94`).
